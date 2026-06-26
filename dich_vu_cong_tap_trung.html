@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KPI Phòng Văn hóa - Xã hội xã Đăk Pxi</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #18212f;
+      --muted: #64748b;
+      --line: #d8dee8;
+      --accent: #0f766e;
+      --accent-soft: #dff4f1;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --header: #1f3a5f;
+      --header-soft: #e8eef7;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+    .subtle { color: var(--muted); font-size: 13px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .file-label {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font: inherit;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { color: var(--danger); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    main { padding: 18px; max-width: 1480px; margin: 0 auto; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; }
+    .tab {
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+    .tab.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid { display: grid; gap: 12px; }
+    .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      min-height: 84px;
+    }
+    .metric strong { display: block; font-size: 24px; margin-top: 8px; color: var(--header); }
+    label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 42px; }
+    input:disabled, textarea:disabled, select:disabled { background: #f3f5f8; color: #475569; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    table { border-collapse: collapse; width: 100%; min-width: 980px; }
+    th, td { border: 1px solid var(--line); padding: 7px; vertical-align: top; }
+    th { background: var(--header-soft); color: #17324f; text-align: center; font-weight: 700; }
+    td.num, th.num { text-align: right; }
+    td.center, th.center { text-align: center; }
+    .axis-row td { background: #edf7f6; font-weight: 700; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 18px 0 8px;
+    }
+    .section-title h2 { margin: 0; font-size: 17px; letter-spacing: 0; }
+    .login-box {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 10;
+    }
+    .login-box.open { display: flex; }
+    .login-card {
+      width: min(420px, 100%);
+      background: #fff;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(15,23,42,.25);
+    }
+    .login-card h2 { margin: 0 0 12px; font-size: 18px; }
+    .note { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .status { font-weight: 700; color: var(--accent); }
+    .readonly .edit-only { display: none !important; }
+    .print-head { text-align: center; margin: 10px 0 14px; }
+    .print-head h2 { margin: 4px 0; font-size: 18px; }
+    .small-table table { min-width: 760px; }
+    @media (max-width: 900px) {
+      header { align-items: flex-start; }
+      .grid.cols-4, .grid.cols-2 { grid-template-columns: 1fr; }
+      main { padding: 12px; }
+      h1 { font-size: 18px; }
+    }
+    @media print {
+      header, .tabs, .edit-only, .no-print { display: none !important; }
+      body { background: #fff; }
+      main { max-width: none; padding: 0; }
+      .view { display: block; page-break-after: always; }
+      .view:not(.printable) { display: none; }
+      .panel, .table-wrap { border: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body class="readonly">
+  <header>
+    <div>
+      <h1>Phần mềm tổng hợp KPI quý - Phòng VH-XH xã Đăk Pxi</h1>
+      <div class="subtle">Xem tự do, chỉnh sửa sau khi đăng nhập. Dữ liệu lưu trên trình duyệt đang dùng.</div>
+    </div>
+    <div class="toolbar">
+      <span id="modeText" class="status">Chế độ xem</span>
+      <button id="loginBtn" class="primary">Đăng nhập sửa</button>
+      <button id="logoutBtn" class="edit-only">Đăng xuất</button>
+      <button id="saveBtn" class="edit-only primary">Lưu dữ liệu</button>
+      <button id="exportBtn">Xuất Excel</button>
+      <button id="resetBtn" class="edit-only danger">Làm mới dữ liệu</button>
+    </div>
+  </header>
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="dashboard">Tổng quan</button>
+      <button class="tab" data-tab="input">Nhập việc / KPI</button>
+      <button class="tab" data-tab="pl1">PL1 Kế hoạch</button>
+      <button class="tab" data-tab="pl3">PL3 Đánh giá</button>
+    </div>
+
+    <section id="dashboard" class="view active">
+      <div class="grid cols-4" id="metrics"></div>
+      <div class="panel" style="margin-top:12px">
+        <div class="section-title"><h2>Thông tin chung</h2></div>
+        <div class="grid cols-4" id="metaForm"></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <div class="section-title"><h2>Tổng hợp theo trục</h2></div>
+        <div class="table-wrap"><table id="axisSummary"></table></div>
+      </div>
+    </section>
+
+    <section id="input" class="view">
+      <div class="note">Các dòng nhập ở đây là nguồn dữ liệu chính. PL1 và PL3 sẽ tự tổng hợp theo trục.</div>
+      <div id="taskEditor"></div>
+    </section>
+
+    <section id="pl1" class="view printable">
+      <div class="panel">
+        <div class="print-head">
+          <div><strong>ỦY BAN NHÂN DÂN XÃ ĐĂK PXI</strong></div>
+          <div><strong>PHÒNG VĂN HÓA - XÃ HỘI</strong></div>
+          <h2>KẾ HOẠCH (CHƯƠNG TRÌNH) CÔNG TÁC TRỌNG TÂM QUÝ <span data-bind="quarter"></span></h2>
+          <div>Đơn vị: <span data-bind="unit"></span></div>
+        </div>
+        <div class="table-wrap"><table id="pl1Table"></table></div>
+      </div>
+    </section>
+
+    <section id="pl3" class="view printable">
+      <div class="panel">
+        <div class="print-head">
+          <div><strong>ỦY BAN NHÂN DÂN XÃ ĐĂK PXI - PHÒNG VĂN HÓA XÃ HỘI</strong></div>
+          <h2>TIÊU CHÍ ĐÁNH GIÁ, XẾP LOẠI QUÝ <span data-bind="quarter"></span></h2>
+          <div>Đối với chức danh: <span data-bind="governmentRole"></span></div>
+        </div>
+        <div class="section-title"><h2>A. Nhóm tiêu chí chung (30 điểm)</h2></div>
+        <div class="table-wrap small-table"><table id="criteriaTable"></table></div>
+        <div class="section-title"><h2>B. Kết quả thực hiện nhiệm vụ được giao (70 điểm)</h2></div>
+        <div class="table-wrap"><table id="pl3TaskTable"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="loginBox" class="login-box">
+    <form id="loginForm" class="login-card">
+      <h2>Đăng nhập chỉnh sửa</h2>
+      <label>Tài khoản<input id="username" autocomplete="username" required></label>
+      <label style="margin-top:10px">Mật khẩu<input id="password" type="password" autocomplete="current-password" required></label>
+      <p id="loginError" class="note" style="color:var(--danger)"></p>
+      <div class="toolbar" style="justify-content:flex-end;margin-top:14px">
+        <button type="button" id="cancelLogin">Hủy</button>
+        <button class="primary" type="submit">Đăng nhập</button>
+      </div>
+      <p class="note">Khóa chỉnh sửa này chạy trong file HTML, phù hợp để tránh sửa nhầm. Khi cần phân quyền thật trên mạng nội bộ/Internet nên dùng bản có máy chủ.</p>
+    </form>
+  </div>
+
+  <script>
+    const PASSWORD_HASH = "f067562aad42f22dab72b74ee0be36d29e59b974aed962dc2511611502ad48f8";
+    const STORAGE_KEY = "vhxh-kpi-quarter-data-v1";
+    const INITIAL_DATA = {"meta": {"unit": "PHÒNG VĂN HÓA - XÃ HỘI", "locality": "Đăk Pxi", "quarter": "", "year": "2026", "name": "", "partyRole": "", "governmentRole": "", "unionRole": "", "workUnit": ""}, "axes": [{"id": "1", "title": "Thực hiện mục tiêu phát triển kinh tế - xã hội và nhiệm vụ chính trị được giao", "max": 15}, {"id": "2", "title": "Hoàn thiện thể chế, đẩy mạnh phân cấp, phân quyền gắn với kiểm tra, giám sát", "max": 10}, {"id": "3", "title": "Thúc đẩy phát triển khoa học, công nghệ, đổi mới sáng tạo và chuyển đổi số", "max": 10}, {"id": "4", "title": "Xây dựng đảng và hệ thống chính trị trong sạch, vững mạnh; giữ gìn đoàn kết, thống nhất nội bộ; phòng, chống tham nhũng, lãng phí, tiêu cực", "max": 15}, {"id": "5", "title": "Phát triển văn hóa, con người, bảo đảm an sinh xã hội, nâng cao đời sống nhân dân", "max": 10}, {"id": "6", "title": "Củng cố quốc phòng, an ninh, giữ vững ổn định chính trị - xã hội, nâng cao hiệu quả đối ngoại và hội nhập quốc tế", "max": 10}], "tasks": [], "extraTasks": [], "criteria": [{"code": "1.1", "text": "Tuyệt đối trung thành với Đảng, Tổ quốc và Nhân dân; kiên định chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh, mục tiêu độc lập dân tộc và chủ nghĩa xã hội. Có lập trường, quan điểm, bản lĩnh chính trị vững vàng; kiên quyết bảo vệ nền tảng tư tưởng, Cương lĩnh chính trị, đường lối của Đảng, Hiến pháp, pháp luật của Nhà nước; đấu tranh phản bác các quan điểm sai trái, thù địch, các biểu hiện suy thoái, \"tự diễn biến\", \"tự chuyển hoá\".", "max": 2.0, "ok": false, "note": ""}, {"code": "1.2", "text": "Có tinh thần yêu nước sâu sắc, tận tuỵ phục vụ Nhân dân, sâu sát cơ sở, luôn hành động vì lợi ích của Nhân dân. Đặt lợi ích của Đảng, quốc gia- dân tộc, Nhân dân, tập thể lên trên lợi ích cá nhân, sẵn sàng hy sinh vì sự nghiệp cách mạng của Đảng, vì độc lập, tự do của Tổ quốc, vì hạnh phúc của Nhân dân.", "max": 2.0, "ok": false, "note": ""}, {"code": "1.3", "text": "Chấp hành nghiêm chủ trương, đường lối, nghị quyết, chỉ thị, quy định, nguyên tắc tổ chức, kỷ luật của Đảng, nhất là nguyên tắc tập trung dân chủ, tự phê bình và phê bình; chấp hành nghiêm pháp luật của Nhà nước và quy định của cơ quan, đơn vị. Tuyệt đối chấp hành sự phân công của tổ chức, yên tâm công tác và hoàn thành tốt mọi nhiệm vụ được giao.", "max": 2.0, "ok": false, "note": ""}, {"code": "1.4", "text": "Có tinh thần tự giác, trách nhiệm cao trong nghiên cứu, học tập chủ nghĩa Mác- Lênin, tư tưởng Hồ Chí Minh, các nghị quyết, chỉ thị của Đảng và các chương trình bồi dưỡng, cập nhật kiến thức mới nhằm nâng cao trình độ về mọi mặt, đáp ứng yêu cầu, nhiệm vụ.", "max": 2.0, "ok": false, "note": ""}, {"code": "1.5", "text": "Có phẩm chất đạo đức, lối sống trong sáng, trung thực, khiêm tốn, chân thành, giản dị; cần, kiệm, liêm, chính, chí công vô tư; chấp hành nghiêm quy định về chuẩn mực đạo đức cách mạng của cán bộ, đảng viên trong giai đoạn mới, trách nhiệm nêu gương; không vi phạm Quy định về những điều đảng viên không được làm. Không né tránh công việc, chạy theo thành tích; không vi phạm đạo đức, lối sống đến mức bị xử lý kỷ luật.", "max": 2.0, "ok": false, "note": ""}, {"code": "1.6", "text": "Không tham vọng quyền lực; không chạy chức, chạy quyền; không tham nhũng, lãng phí, cơ hội, vụ lợi, cục bộ, lợi ích nhóm; không để gia đình, người thân và người khác lợi dụng chức vụ, vị trí công tác để trục lợi. Không có biểu hiện suy thoái về tư tưởng chính trị, đạo đức, lối sống, những biểu hiện \"tự diễn biến\", \"tự chuyển hoá\" trong nội bộ. Kiên quyết đấu tranh chống quan liêu, cửa quyền, tham nhũng, xa hoa, lãng phí, tiêu cực, chủ nghĩa cá nhân, lối sống cơ hội, thực dụng, bè phái, lợi ích nhóm, nói không đi đôi với làm.", "max": 2.0, "ok": false, "note": ""}, {"code": "1.7", "text": "Có uy tín cao, tiêu biểu về phẩm chất đạo đức và phong cách công tác; là trung tâm đoàn kết, thương yêu đồng chí, đồng nghiệp.", "max": 2.0, "ok": false, "note": ""}, {"code": "1.8", "text": "Có tinh thần chủ động, đổi mới sáng tạo; phấn đấu vì mục tiêu phát triển của cơ quan, đơn vị, đóng góp vào mục tiêu chung của đất nước.", "max": 2.0, "ok": false, "note": ""}, {"code": "1.9", "text": "Thực hiện việc kê khai và công khai tài sản, thu nhập theo quy định. Báo cáo đầy đủ, trung thực, cung cấp thông tin chính xác, khách quan về những nội dung liên quan đến việc thực hiện chức trách, nhiệm vụ được giao và hoạt động của cơ quan, tổ chức, đơn vị với cấp trên khi được yêu cầu.", "max": 2.0, "ok": false, "note": ""}, {"code": "2.1", "text": "Có tư duy đổi mới, tầm nhìn chiến lược, khả năng lãnh đạo, chỉ đạo thích ứng với sự phát triển của thời đại và xu thế toàn cầu hoá; phương pháp làm việc khoa học, nhạy bén chính trị; có năng lực cụ thể hoá trong lãnh đạo, chỉ đạo cơ quan, đơn vị thực hiện và hoàn thành tốt chức năng, nhiệm vụ được giao.", "max": 1.0, "ok": false, "note": ""}, {"code": "2.2", "text": "Luôn bám sát thực tiễn, có nhiều cách làm hay, sáng tạo, đạt hiệu quả cao trong lãnh đạo, chỉ đạo, tổ chức thực hiện nhiệm vụ; xây dựng cấp uỷ, tổ chức đảng trong sạch, vững mạnh, cơ quan, đơn vị vững mạnh toàn diện.", "max": 1.0, "ok": false, "note": ""}, {"code": "2.3", "text": "Nói đi đôi với làm, dám nghĩ, dám làm, dám chịu trách nhiệm, dám đột phá vì lợi ích chung. Có khả năng phân tích, dự báo tình hình, phát hiện những khó khăn, bất cập, thời cơ, thuận lợi trong thực tiễn; đề xuất hoặc quyết định những giải pháp phù hợp, kịp thời, hiệu quả.", "max": 1.0, "ok": false, "note": ""}, {"code": "2.4", "text": "Có khát vọng phấn đấu, cống hiến; có khả năng quy tụ và phát huy được sức mạnh của tập thể, cá nhân trong cơ quan, đơn vị và các cơ quan, đơn vị có liên quan.", "max": 1.0, "ok": false, "note": ""}, {"code": "3.1", "text": "Chủ động, nghiêm túc thực hiện tự phê bình và phê bình, có tinh thần cầu thị và tiếp thu phản biện, góp ý.", "max": 2.0, "ok": false, "note": ""}, {"code": "3.2", "text": "Có kế hoạch rõ ràng và quyết liệt trong khắc phục hạn chế, khuyết điểm đã được chỉ ra.", "max": 2.0, "ok": false, "note": ""}, {"code": "3.3", "text": "Kết quả khắc phục hoàn thành từ ≥ 80% nội dung, có tiến bộ rõ, được tổ chức đánh giá tốt; không để tái diễn tồn tại.", "max": 2.0, "ok": false, "note": ""}, {"code": "3.4", "text": "Tự soi, tự sửa trên tinh thần trách nhiệm chính trị cao, không né tránh, không đổ lỗi.", "max": 2.0, "ok": false, "note": ""}]};
+    let data = loadData();
+    let canEdit = sessionStorage.getItem("vhxh-kpi-edit") === "1";
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const num = value => Number(String(value ?? "").replace(",", ".")) || 0;
+    const fmt = value => Number.isFinite(value) ? value.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) : "";
+    const pct = value => Number.isFinite(value) ? (value * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + "%" : "";
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+    const cleanText = value => String(value ?? "").replace(/\s+/g, " ").trim();
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.axes && saved.criteria && saved.meta) {
+          saved.tasks = (saved.tasks || []).map(t => normalizeTask(t, "planned"));
+          saved.extraTasks = (saved.extraTasks || []).map(t => normalizeTask(t, t.section || "carryover"));
+          return saved;
+        }
+      } catch (error) {}
+      return structuredClone(INITIAL_DATA);
+    }
+    function normalizeTask(task = {}, section = "planned") {
+      return {
+        id: task.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+        section,
+        axisId: task.axisId || "",
+        content: task.content || "",
+        leaderPerson: task.leaderPerson || "",
+        coordinator: task.coordinator || "",
+        level: task.level || "",
+        complexity: task.complexity || "",
+        product: task.product || "",
+        quantity: task.quantity || "",
+        deadline: task.deadline || "",
+        factor: task.factor || "1",
+        actualQuantity: task.actualQuantity || "",
+        actualQuality: task.actualQuality || "",
+        actualProgress: task.actualProgress || "",
+        leadership: task.leadership || "",
+        notes: task.notes || "",
+      };
+    }
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      flash("Đã lưu dữ liệu");
+    }
+    function flash(text) {
+      const el = $("#modeText");
+      const old = el.textContent;
+      el.textContent = text;
+      setTimeout(() => el.textContent = canEdit ? "Chế độ chỉnh sửa" : "Chế độ xem", 1200);
+    }
+    async function sha256(text) {
+      const bytes = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function setMode() {
+      document.body.classList.toggle("readonly", !canEdit);
+      $("#modeText").textContent = canEdit ? "Chế độ chỉnh sửa" : "Chế độ xem";
+      $("#loginBtn").style.display = canEdit ? "none" : "";
+      $$("input, textarea, select").forEach(el => {
+        if (!el.closest("#loginBox")) el.disabled = !canEdit;
+      });
+    }
+    function bindMeta() {
+      const fields = [
+        ["quarter", "Quý"], ["year", "Năm"], ["unit", "Đơn vị"], ["locality", "Địa danh"],
+        ["name", "Họ và tên"], ["partyRole", "Chức vụ Đảng"], ["governmentRole", "Chức vụ chính quyền"], ["unionRole", "Chức vụ đoàn thể"],
+        ["workUnit", "Đơn vị công tác"]
+      ];
+      $("#metaForm").innerHTML = fields.map(([key, label]) => `
+        <label>${label}<input data-meta="${key}" value="${esc(data.meta[key])}"></label>
+      `).join("");
+      $$("[data-meta]").forEach(input => input.addEventListener("input", () => {
+        data.meta[input.dataset.meta] = input.value;
+        $$(`[data-bind="${input.dataset.meta}"]`).forEach(el => el.textContent = input.value || "...");
+      }));
+      $$("[data-bind]").forEach(el => el.textContent = data.meta[el.dataset.bind] || "...");
+    }
+    function axisStats(axisId) {
+      const tasks = data.tasks.filter(t => t.axisId === axisId);
+      const planned = tasks.reduce((s, t) => s + num(t.quantity), 0);
+      const plannedConverted = tasks.reduce((s, t) => s + num(t.quantity) * (num(t.factor) || 1), 0);
+      const q = tasks.reduce((s, t) => s + num(t.actualQuantity) * (num(t.factor) || 1), 0);
+      const quality = tasks.reduce((s, t) => s + num(t.actualQuality) * (num(t.factor) || 1), 0);
+      const progress = tasks.reduce((s, t) => s + num(t.actualProgress) * (num(t.factor) || 1), 0);
+      const leadership = tasks.reduce((s, t) => s + num(t.leadership) * (num(t.factor) || 1), 0);
+      const ratios = [q, quality, progress, leadership].map(v => plannedConverted ? v / plannedConverted : 0);
+      const kpi = ratios.reduce((a, b) => a + b, 0) / 4;
+      return { tasks, planned, plannedConverted, q, quality, progress, leadership, ratios, kpi };
+    }
+    function groupAScore() {
+      return data.criteria.reduce((s, c) => s + (c.ok ? num(c.max) : 0), 0);
+    }
+    function groupBScore() {
+      return data.axes.reduce((s, axis) => s + axisStats(axis.id).kpi * num(axis.max), 0);
+    }
+    function renderMetrics() {
+      const allRows = [...data.tasks, ...data.extraTasks];
+      const allTasks = allRows.length;
+      const planned = allRows.reduce((s, t) => s + num(t.quantity), 0);
+      const a = groupAScore();
+      const b = groupBScore();
+      $("#metrics").innerHTML = [
+        ["Số việc đã nhập", fmt(allTasks)],
+        ["Tổng số lượng kế hoạch", fmt(planned)],
+        ["Điểm nhóm A", `${fmt(a)} / 30`],
+        ["Tổng điểm A + B", `${fmt(a + b)} / 100`],
+      ].map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join("");
+    }
+    function renderAxisSummary() {
+      $("#axisSummary").innerHTML = `<thead><tr>
+        <th>Trục</th><th>Nội dung</th><th>Số việc</th><th>Số lượng KH</th><th>Quy đổi KH</th>
+        <th>KPI số lượng</th><th>KPI chất lượng</th><th>KPI tiến độ</th><th>Chỉ đạo điều hành</th><th>Điểm KPI</th><th>Điểm đạt</th>
+      </tr></thead><tbody>${data.axes.map(axis => {
+        const s = axisStats(axis.id);
+        return `<tr><td class="center">${axis.id}</td><td>${esc(axis.title)}</td><td class="num">${s.tasks.length}</td>
+        <td class="num">${fmt(s.planned)}</td><td class="num">${fmt(s.plannedConverted)}</td>
+        ${s.ratios.map(r => `<td class="num">${pct(r)}</td>`).join("")}
+        <td class="num">${pct(s.kpi)}</td><td class="num">${fmt(s.kpi * axis.max)}</td></tr>`;
+      }).join("")}</tbody>`;
+    }
+    function inputCell(task, field, type = "text") {
+      const value = task[field] ?? "";
+      if (field === "notes" || field === "content") return `<textarea data-task="${task.id}" data-field="${field}">${esc(value)}</textarea>`;
+      return `<input type="${type}" data-task="${task.id}" data-field="${field}" value="${esc(value)}">`;
+    }
+    function taskTable(rows, prefix) {
+      return `<div class="table-wrap"><table><thead><tr>
+          <th>TT</th><th>Nhiệm vụ theo quý</th><th>Người trực tiếp chỉ đạo</th><th>Người phối hợp</th><th>Cấp trình</th><th>Độ khó / phạm vi</th><th>Sản phẩm</th><th>Số lượng</th><th>Thời gian</th>
+          <th>Hệ số</th><th>SL quy đổi</th><th>Thực tế SL</th><th>Thực tế chất lượng</th><th>Thực tế tiến độ</th><th>Chỉ đạo điều hành</th><th>Ghi chú</th><th class="edit-only">Xóa</th>
+        </tr></thead><tbody>${rows.map((task, i) => {
+          const factor = num(task.factor) || 1;
+          return `<tr><td class="center">${prefix}${i + 1}</td><td>${inputCell(task, "content")}</td>
+          <td>${inputCell(task, "leaderPerson")}</td><td>${inputCell(task, "coordinator")}</td>
+          <td>${inputCell(task, "level")}</td><td>${inputCell(task, "complexity")}</td><td>${inputCell(task, "product")}</td>
+          <td>${inputCell(task, "quantity", "number")}</td><td>${inputCell(task, "deadline")}</td><td>${inputCell(task, "factor", "number")}</td>
+          <td class="num">${fmt(num(task.quantity) * factor)}</td><td>${inputCell(task, "actualQuantity", "number")}</td>
+          <td>${inputCell(task, "actualQuality", "number")}</td><td>${inputCell(task, "actualProgress", "number")}</td>
+          <td>${inputCell(task, "leadership", "number")}</td><td>${inputCell(task, "notes")}</td>
+          <td class="center edit-only"><button class="danger" data-del="${task.id}">Xóa</button></td></tr>`;
+        }).join("") || `<tr><td colspan="17" class="center subtle">Chưa có việc. Đăng nhập để thêm dòng trong nhóm này.</td></tr>`}</tbody></table></div>`;
+    }
+    function renderTasks() {
+      const plannedHtml = data.axes.map(axis => {
+        const rows = data.tasks.filter(t => t.axisId === axis.id);
+        return `<div class="section-title"><h2>Trục ${axis.id} - ${esc(axis.title)}</h2><button class="edit-only primary" data-add-axis="${axis.id}">Thêm việc</button></div>
+        ${taskTable(rows, axis.id + ".")}`;
+      }).join("");
+      const carryoverRows = data.extraTasks.filter(t => t.section === "carryover");
+      const remedyRows = data.extraTasks.filter(t => t.section === "remedy");
+      $("#taskEditor").innerHTML = plannedHtml + `
+        <div class="section-title"><h2>II. Các nhiệm vụ đột xuất, phát sinh ở Quý trước phải thực hiện sang Quý sau (nếu có)</h2><button class="edit-only primary" data-add-extra="carryover">Thêm việc</button></div>
+        ${taskTable(carryoverRows, "II.")}
+        <div class="section-title"><h2>III. Kết quả khắc phục các khuyết điểm theo kế hoạch cá nhân đã đề ra trong quý (nếu có); yêu cầu nêu cụ thể bằng sản phẩm</h2><button class="edit-only primary" data-add-extra="remedy">Thêm việc</button></div>
+        ${taskTable(remedyRows, "III.")}`;
+      $$("[data-add-axis]").forEach(btn => btn.addEventListener("click", () => addTask(btn.dataset.addAxis)));
+      $$("[data-add-extra]").forEach(btn => btn.addEventListener("click", () => addExtraTask(btn.dataset.addExtra)));
+      $$("[data-del]").forEach(btn => btn.addEventListener("click", () => {
+        data.tasks = data.tasks.filter(t => t.id !== btn.dataset.del);
+        data.extraTasks = data.extraTasks.filter(t => t.id !== btn.dataset.del);
+        render();
+      }));
+      $$("[data-task]").forEach(el => el.addEventListener("change", () => {
+        const task = [...data.tasks, ...data.extraTasks].find(t => t.id === el.dataset.task);
+        if (task) task[el.dataset.field] = el.value;
+        render();
+      }));
+    }
+    function addTask(axisId) {
+      data.tasks.push(normalizeTask({ axisId }, "planned"));
+      render();
+    }
+    function addExtraTask(section) {
+      data.extraTasks.push(normalizeTask({ section }, section));
+      render();
+    }
+    function renderPL1() {
+      const body = data.axes.map(axis => {
+        const s = axisStats(axis.id);
+        const taskRows = s.tasks.map((t, i) => `<tr><td class="center">${axis.id}.${i + 1}</td><td>${esc(t.content)}</td><td>${esc(t.leaderPerson)}</td><td>${esc(t.coordinator)}</td><td>${esc(t.product)}</td><td class="num">${fmt(num(t.quantity))}</td><td>${esc(t.deadline)}</td><td>${esc(t.notes)}</td></tr>`).join("");
+        return `<tr class="axis-row"><td class="center">${axis.id}</td><td>${esc(axis.title)}</td><td></td><td></td><td></td><td class="num">${fmt(s.planned)}</td><td></td><td></td></tr>${taskRows}`;
+      }).join("");
+      const carryover = data.extraTasks.filter(t => t.section === "carryover");
+      const carryRows = carryover.map((t, i) => `<tr><td class="center">II.${i + 1}</td><td>${esc(t.content)}</td><td>${esc(t.leaderPerson)}</td><td>${esc(t.coordinator)}</td><td>${esc(t.product)}</td><td class="num">${fmt(num(t.quantity))}</td><td>${esc(t.deadline)}</td><td>${esc(t.notes)}</td></tr>`).join("");
+      const total = [...data.tasks, ...carryover].reduce((s, t) => s + num(t.quantity), 0);
+      $("#pl1Table").innerHTML = `<thead><tr><th>TT</th><th>Nội dung công việc</th><th>Người trực tiếp chỉ đạo</th><th>Người phối hợp</th><th>Sản phẩm</th><th>Số lượng</th><th>Thời gian hoàn thành</th><th>Ghi chú</th></tr></thead>
+      <tbody><tr class="axis-row"><td>I</td><td colspan="7">Các nhiệm vụ theo kế hoạch công tác đã đề ra</td></tr>${body}
+      <tr class="axis-row"><td>II</td><td colspan="7">Các nhiệm vụ đột xuất, phát sinh ở quý trước phải thực hiện sang quý sau (nếu có)</td></tr>${carryRows}
+      <tr class="axis-row"><td>III</td><td colspan="4">Tổng cộng</td><td class="num">${fmt(total)}</td><td colspan="2"></td></tr></tbody>`;
+    }
+    function renderCriteria() {
+      $("#criteriaTable").innerHTML = `<thead><tr><th>TT</th><th>Tiêu chí đánh giá</th><th>Đảm bảo</th><th>Không đảm bảo</th><th>Điểm tối đa</th><th>Điểm đạt</th><th>Ghi chú</th></tr></thead>
+      <tbody>${data.criteria.map((c, idx) => `<tr><td class="center">${esc(c.code)}</td><td>${esc(c.text)}</td>
+      <td class="center"><input type="checkbox" data-criterion="${idx}" ${c.ok ? "checked" : ""}></td>
+      <td class="center">${c.ok ? "" : "x"}</td><td class="num">${fmt(num(c.max))}</td><td class="num">${fmt(c.ok ? num(c.max) : 0)}</td>
+      <td><input data-criterion-note="${idx}" value="${esc(c.note)}"></td></tr>`).join("")}
+      <tr class="axis-row"><td></td><td>Tổng điểm nhóm A</td><td></td><td></td><td class="num">30</td><td class="num">${fmt(groupAScore())}</td><td></td></tr></tbody>`;
+      $$("[data-criterion]").forEach(el => el.addEventListener("change", () => {
+        data.criteria[Number(el.dataset.criterion)].ok = el.checked;
+        render();
+      }));
+      $$("[data-criterion-note]").forEach(el => el.addEventListener("change", () => {
+        data.criteria[Number(el.dataset.criterionNote)].note = el.value;
+      }));
+    }
+    function renderPL3Tasks() {
+      const body = data.axes.map(axis => {
+        const s = axisStats(axis.id);
+        return `<tr><td class="center">${axis.id}</td><td>${esc(axis.title)}</td><td>${fmt(s.planned)}</td><td>${fmt(s.q)}</td><td class="num">${pct(s.kpi)}</td><td class="num">${fmt(axis.max)}</td><td class="num">${fmt(s.kpi * axis.max)}</td><td></td></tr>`;
+      }).join("");
+      const b = groupBScore();
+      const a = groupAScore();
+      $("#pl3TaskTable").innerHTML = `<thead><tr><th>TT</th><th>Tiêu chí / Nội dung</th><th>Mục tiêu, nhiệm vụ đề ra</th><th>Kết quả sản phẩm thực tế</th><th>Điểm KPI (%)</th><th>Điểm tối đa</th><th>Điểm đạt</th><th>Ghi chú</th></tr></thead>
+      <tbody>${body}<tr class="axis-row"><td></td><td>Tổng điểm nhóm B</td><td></td><td></td><td></td><td class="num">70</td><td class="num">${fmt(b)}</td><td></td></tr>
+      <tr class="axis-row"><td></td><td>Tổng điểm A + B</td><td></td><td></td><td></td><td class="num">100</td><td class="num">${fmt(a + b)}</td><td></td></tr></tbody>`;
+    }
+    function render() {
+      bindMeta();
+      renderMetrics();
+      renderAxisSummary();
+      renderTasks();
+      renderPL1();
+      renderCriteria();
+      renderPL3Tasks();
+      setMode();
+    }
+    function tableHtml(id, title) {
+      const table = document.getElementById(id).outerHTML.replace(/<input[^>]*type="checkbox"[^>]*checked[^>]*>/g, "x").replace(/<input[^>]*>/g, "").replace(/<textarea[^>]*>(.*?)<\/textarea>/g, "$1");
+      return `<h2>${esc(title)}</h2>${table}`;
+    }
+    function pl2ExportHtml() {
+      const body = data.axes.map(axis => {
+        const s = axisStats(axis.id);
+        const taskRows = s.tasks.map((t, i) => {
+          const factor = num(t.factor) || 1;
+          return `<tr><td>${axis.id}.${i + 1}</td><td>${esc(t.content)}</td><td>${esc(t.level)}</td><td>${esc(t.complexity)}</td><td>${esc(t.product)}</td><td>${fmt(num(t.quantity))}</td><td>${esc(t.deadline)}</td><td>${fmt(factor)}</td><td>${fmt(num(t.quantity) * factor)}</td><td>${fmt(num(t.actualQuantity))}</td><td>${fmt(num(t.actualQuantity) * factor)}</td><td>${fmt(num(t.actualQuality))}</td><td>${fmt(num(t.actualQuality) * factor)}</td><td>${fmt(num(t.actualProgress))}</td><td>${fmt(num(t.actualProgress) * factor)}</td><td>${fmt(num(t.leadership))}</td><td>${fmt(num(t.leadership) * factor)}</td><td>${esc(t.notes)}</td></tr>`;
+        }).join("");
+        return `<tr class="axis-row"><td>${axis.id}</td><td colspan="4">${esc(axis.title)}</td><td>${fmt(s.planned)}</td><td></td><td></td><td>${fmt(s.plannedConverted)}</td><td></td><td>${fmt(s.q)}</td><td></td><td>${fmt(s.quality)}</td><td></td><td>${fmt(s.progress)}</td><td></td><td>${fmt(s.leadership)}</td><td></td></tr>${taskRows}`;
+      }).join("");
+      const extraSection = (section, title, prefix) => {
+        const rows = data.extraTasks.filter(t => t.section === section).map((t, i) => {
+          const factor = num(t.factor) || 1;
+          return `<tr><td>${prefix}.${i + 1}</td><td>${esc(t.content)}</td><td>${esc(t.level)}</td><td>${esc(t.complexity)}</td><td>${esc(t.product)}</td><td>${fmt(num(t.quantity))}</td><td>${esc(t.deadline)}</td><td>${fmt(factor)}</td><td>${fmt(num(t.quantity) * factor)}</td><td>${fmt(num(t.actualQuantity))}</td><td>${fmt(num(t.actualQuantity) * factor)}</td><td>${fmt(num(t.actualQuality))}</td><td>${fmt(num(t.actualQuality) * factor)}</td><td>${fmt(num(t.actualProgress))}</td><td>${fmt(num(t.actualProgress) * factor)}</td><td>${fmt(num(t.leadership))}</td><td>${fmt(num(t.leadership) * factor)}</td><td>${esc(t.notes)}</td></tr>`;
+        }).join("");
+        return `<tr class="axis-row"><td>${prefix}</td><td colspan="17">${esc(title)}</td></tr>${rows}`;
+      };
+      return `<h2>Phụ lục 2 - Kế hoạch thực hiện vụ công tác quý và danh mục sản phẩm/công việc</h2>
+      <table><thead><tr><th>STT</th><th>Nhiệm vụ theo quý</th><th>Cấp trình</th><th>Độ khó, mới, phức tạp; phạm vi tác động</th><th>Sản phẩm</th><th>Số lượng</th><th>Thời gian hoàn thành</th><th>Hệ số quy đổi</th><th>Số lượng quy đổi</th><th>KPI số lượng thực tế</th><th>KPI số lượng quy đổi</th><th>KPI chất lượng thực tế</th><th>KPI chất lượng quy đổi</th><th>KPI tiến độ thực tế</th><th>KPI tiến độ quy đổi</th><th>Chỉ đạo điều hành thực tế</th><th>Chỉ đạo điều hành quy đổi</th><th>Ghi chú</th></tr></thead><tbody>${body}${extraSection("carryover", "II. Các nhiệm vụ đột xuất, phát sinh ở Quý trước phải thực hiện sang Quý sau (nếu có)", "II")}${extraSection("remedy", "III. Kết quả khắc phục các khuyết điểm theo kế hoạch cá nhân đã đề ra trong quý (nếu có); yêu cầu nêu cụ thể bằng sản phẩm", "III")}</tbody></table>`;
+    }
+    function exportExcel() {
+      render();
+      const sheets = [
+        ["PL1", tableHtml("pl1Table", "Phụ lục 1 - Kế hoạch công tác trọng tâm quý")],
+        ["Pl2", pl2ExportHtml()],
+        ["PL3", tableHtml("criteriaTable", "Phụ lục 3 - Nhóm tiêu chí chung") + tableHtml("pl3TaskTable", "Kết quả thực hiện nhiệm vụ được giao")]
+      ];
+      const workbook = `<!doctype html><html><head><meta charset="utf-8">
+      <xml><x:ExcelWorkbook xmlns:x="urn:schemas-microsoft-com:office:excel"><x:ExcelWorksheets>
+      ${sheets.map(([name]) => `<x:ExcelWorksheet><x:Name>${esc(name)}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>`).join("")}
+      </x:ExcelWorksheets></x:ExcelWorkbook></xml>
+      <style>table{border-collapse:collapse}td,th{border:1px solid #777;padding:4px;vertical-align:top}th{background:#dbeafe;font-weight:bold}.axis-row td{background:#e0f2f1;font-weight:bold}</style></head><body>
+      ${sheets.map(([name, html]) => `<div style="mso-element:worksheet" id="${esc(name)}">${html}</div>`).join("")}</body></html>`;
+      const blob = new Blob(["\ufeff", workbook], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "kpi_phong_vhxh_xa.xls";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+    $$(".tab").forEach(tab => tab.addEventListener("click", () => {
+      $$(".tab").forEach(t => t.classList.remove("active"));
+      $$(".view").forEach(v => v.classList.remove("active"));
+      tab.classList.add("active");
+      $("#" + tab.dataset.tab).classList.add("active");
+    }));
+    $("#loginBtn").addEventListener("click", () => $("#loginBox").classList.add("open"));
+    $("#cancelLogin").addEventListener("click", () => $("#loginBox").classList.remove("open"));
+    $("#loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const ok = $("#username").value.trim() === "admin" && await sha256($("#password").value) === PASSWORD_HASH;
+      if (!ok) { $("#loginError").textContent = "Tài khoản hoặc mật khẩu chưa đúng."; return; }
+      canEdit = true;
+      sessionStorage.setItem("vhxh-kpi-edit", "1");
+      $("#loginBox").classList.remove("open");
+      render();
+    });
+    $("#logoutBtn").addEventListener("click", () => {
+      canEdit = false;
+      sessionStorage.removeItem("vhxh-kpi-edit");
+      render();
+    });
+    $("#saveBtn").addEventListener("click", persist);
+    $("#exportBtn").addEventListener("click", exportExcel);
+    $("#resetBtn").addEventListener("click", () => {
+      if (confirm("Xóa dữ liệu đang lưu trong trình duyệt và quay về mẫu ban đầu?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        data = structuredClone(INITIAL_DATA);
+        render();
+      }
+    });
+    window.addEventListener("beforeunload", () => localStorage.setItem(STORAGE_KEY, JSON.stringify(data)));
+    render();
+  </script>
+</body>
+</html>
